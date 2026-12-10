@@ -1,0 +1,12 @@
+# 本仓库只发布编译好的程序，二进制通过 GitHub Releases 上传
+*.exe
+*.msi
+*.zip
+*.7z
+release/
+dist/
+
+# 本地草稿
+*.local.md
+.DS_Store
+Thumbs.db
