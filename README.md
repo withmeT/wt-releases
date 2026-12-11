@@ -345,4 +345,16 @@ openssl rsa -in credential_private_key.pem -pubout -out credential_public_key.pe
 
 ## 反馈
 
-使用中遇到问题，请附带：程序版本号、Windows 版本、出问题的模块、复现步骤和相关报错截图。涉及采集数据的截图请先脱敏。
+使用中遇到问题或有改进建议，请通过 GitHub Issues 反馈：
+
+- 提交问题：https://github.com/withmeT/wt-releases/issues/new
+- 查看已有问题：https://github.com/withmeT/wt-releases/issues
+
+提交前请先搜索是否已有相同问题。提 Issue 时请附带：
+
+- 程序版本号（Releases 页面或程序窗口可见）
+- Windows 版本（如 Windows 11 23H2）
+- 出问题的模块和操作步骤
+- 相关报错截图
+
+涉及采集数据、账号或客户信息的截图，请先脱敏再上传。没有 GitHub 账号的，可以把同样内容交给对接人转交。
