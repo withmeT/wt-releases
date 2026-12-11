@@ -72,10 +72,14 @@ https://developer.microsoft.com/microsoft-edge/webview2/
    D:\Tools\wt\
    ├─ wt.exe                      主程序
    ├─ credential_public_key.pem   程序使用的公钥文件，勿删除
+   ├─ decrypt.bat                 凭据解密工具（可选，需要 Python 3）
+   ├─ decrypt_credentials.py      凭据解密脚本（decrypt.bat 调用它）
    ├─ README.md                   本说明
    └─ data\                       首次运行后自动生成（模板库与任务记录）
       └─ tasks.db
    ```
+
+   压缩包里**不包含** `data\tasks.db`，这是正常的：首次启动时程序会在 `wt.exe` 同目录自动创建 `data\tasks.db` 并导入内置命令模板，不需要也不应该从别处拷贝数据库。
 
 ### 关于 Windows 安全提示
 
@@ -224,6 +228,45 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 
 单个任务的结果目录可以整体打包备份或移交。
 
+### 7.1 凭据加密与解密
+
+采集时填写的账号密码，落盘前会自动加密，不会以明文写进结果文件：
+
+- 加密后的凭据保存在 `<任务ID>\credentials.enc.jsonl`，每条记录一行，含目标 `host:port`、用户名提示、加密时间、公钥指纹和密文。
+- 算法为 **RSA-OAEP(SHA-256)**，使用程序目录下的 `credential_public_key.pem`（公钥）。
+- **发行包里只有公钥，没有私钥**，程序也不内置私钥。没有私钥任何人都解不出密文，包括制作程序的人。
+
+**默认密钥**：直接使用随包的 `credential_public_key.pem` 即可，无需任何配置。对应的私钥由你们的机构离线保管，只用于事后解密，**不要**放进程序目录，也不要随程序分发。
+
+**使用自己的密钥（可选）**：把你们自己的公钥保存为 `credential_public_key.pem`，放在 `wt.exe` 同目录，程序会优先使用它（程序目录里的文件优先于内置公钥）。可以用 OpenSSL 生成一对：
+
+```bash
+openssl genrsa -out credential_private_key.pem 2048
+openssl rsa -in credential_private_key.pem -pubout -out credential_public_key.pem
+```
+
+私钥必须是**不带密码**的 PEM（PKCS#8 或 PKCS#1）。换公钥只影响之后新产生的记录；此前的记录需要用旧私钥解密，工具会按 `publicKeyFingerprint` 自动识别并跳过不匹配的记录。
+
+**解密步骤**：
+
+1. 找一台不联网或隔离的电脑，安装 Python 3（3.8 及以上），安装时勾选 “Add python.exe to PATH”。
+2. 把任务结果目录（或整个输出根目录）和私钥文件拷过去。
+3. 双击 `decrypt.bat`，按提示输入私钥路径和结果目录；或者直接带参数运行：
+
+   ```bat
+   decrypt.bat -k D:\keys\credential_private_key.pem -i D:\results\2026-某单位-等保测评 -o 凭据.csv
+   ```
+
+4. 结果会逐条打印到窗口，`-o` 指定时同时写出 CSV（UTF-8，Excel 可直接打开）。
+
+其他说明：
+
+- `-i` 可以给单个 `credentials.enc.jsonl`、一个任务目录，或整个输出根目录（会递归查找）。
+- 只输出指纹、核对密钥用：`decrypt.bat -k 私钥.pem --show-fingerprint`，与记录里的 `publicKeyFingerprint` 对比即可。
+- 首次运行需要 `cryptography` 库，`decrypt.bat` 会自动安装；完全离线时可提前在有网机器上执行 `python -m pip download cryptography -d wheels`，拷过去后 `python -m pip install --no-index --find-links wheels cryptography`。
+- **私钥丢失，该批凭据即无法恢复**，请按机构要求做备份。
+- CSV 里有明文密码，按敏感数据处理，不要放进交付材料或上传到任何公开位置。
+
 ---
 
 ## 8. 一次完整测评的推荐流程
@@ -276,12 +319,19 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 **Q12：能多人同时用一个任务 ID 吗？**
 不建议。输出目录和数据库是本地文件，同一任务并发写入可能互相覆盖。一人一个任务 ID，最后再合并归档。
 
+**Q13：压缩包里没有 `data\tasks.db`，是漏打包了吗？**
+不是。数据库在首次启动时自动生成并导入内置模板，压缩包里不需要带数据库，也不要从别的机器拷贝数据库过来。
+
+**Q14：凭据解不开 / 提示“由另一把公钥加密”？**
+`credentials.enc.jsonl` 是用某把公钥加密的，只能用对应私钥解密。记录里的 `publicKeyFingerprint` 就是那把公钥的 SHA-256 指纹——先运行 `decrypt.bat -k 私钥.pem --show-fingerprint` 核对，不一致说明用错了私钥（例如中途换过公钥）。指纹一致仍解不开，检查私钥是否是完整、无密码的 PEM 文件。
+
 ---
 
 ## 10. 安全与合规
 
 - 本工具只应在**获得明确授权**的目标上使用，授权范围、时间窗口、账号权限请以书面委托为准。
 - 采集结果可能包含账号、配置、日志等敏感信息，请按机构的数据安全要求保存和移交，不要上传到公开网盘或代码仓库。
+- 采集到的密码在落盘时已用公钥加密；解密私钥请离线保管，不要放在程序目录、不要随程序或结果目录一起移交。解密出的明文 CSV 视同敏感数据管理。
 - 端口扫描、批量命令执行可能触发安全设备告警，请提前与客户沟通。
 - 程序不收集、不上传任何使用数据；所有数据保存在本机。
 
