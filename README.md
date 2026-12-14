@@ -140,6 +140,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 - 选择命令模板后可以预览全部命令；模板可在“采集模板管理”里新建、复制和调整。
 - 采集时页面按钮锁定，避免中途改配置；完成后自动解锁。
 - 采集中断或部分主机失败时，可以对失败主机单独补采，补采会沿用原批次的命令快照。
+- 采集结果会自动记录 SSH 实际协商的加密信息（协议版本、KEX、主机密钥算法、加密与 MAC 算法），写入该主机同一份记录。
 - 建议使用 sudo 或 root 账号；非 root 时 shadow、审计、防火墙等检查项会不完整。
 
 ### 6.3 数据库采集
@@ -149,6 +150,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 - 填写数据库地址、端口、账号、密码，选择模板后执行。
 - 建议使用**只读或最小权限账号**，不要用生产高权限账号跑不必要的命令。
 - Redis 没有账号概念时，用户名可留空或按模板要求填写。
+- 采集连接会优先协商 TLS，并把会话实际使用的加密信息写入结果 JSON 的 `crypto` 字段：MySQL 读取 `Ssl_version`/`Ssl_cipher` 与服务端 TLS 配置，PostgreSQL 读取 `pg_stat_ssl`，SQL Server 读取 `sys.dm_exec_connections` 的 `encrypt_option`/`net_transport`，Oracle 读取 `NETWORK_PROTOCOL`（TCP/TCPS）。Redis 客户端当前未启用 TLS，会明确记录为明文会话。
 
 ### 6.4 中间件采集
 
@@ -161,11 +163,13 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 - 支持华为、华三、锐捷等厂商的 SSH / Telnet 交互式采集。
 - 选择“数据库模板”或手动输入命令；端口会随协议自动切换（SSH 22 / Telnet 23）。
 - 分页回显、`---- More ----` 这类交互由程序自动处理，慢设备请耐心等待。
+- 采集结果会记录实际协商的加密套件；Telnet 会话会标记为未加密，便于核对远程管理是否走加密通道。
 - 建议按设备类型分别维护模板，不要把不同厂商命令混在同一个模板里。
 
 ### 6.6 Windows 采集
 
 - 在 Windows 采集页启动本地接收服务，按页面提示在目标机上执行对应脚本/命令，结果会回传到本程序。
+- 也可以用“PowerShell 远程采集”直接连目标机执行命令；结果会记录 WinRM 传输方式与加密层（默认 HTTP(5985) 走 Negotiate/NTLM 消息级加密，HTTPS(5986) 走 TLS）。
 - 启动后会显示端口、绑定地址和给目标机用的执行命令，照抄执行即可。
 - 连接失败优先查：目标与测评机之间的防火墙、端口占用、账号权限。
 
