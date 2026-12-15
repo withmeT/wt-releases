@@ -150,7 +150,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 - 填写数据库地址、端口、账号、密码，选择模板后执行。
 - 建议使用**只读或最小权限账号**，不要用生产高权限账号跑不必要的命令。
 - Redis 没有账号概念时，用户名可留空或按模板要求填写。
-- 采集连接会优先协商 TLS，并把会话实际使用的加密信息写入结果 JSON 的 `crypto` 字段：MySQL 读取 `Ssl_version`/`Ssl_cipher` 与服务端 TLS 配置，PostgreSQL 读取 `pg_stat_ssl`，SQL Server 读取 `sys.dm_exec_connections` 的 `encrypt_option`/`net_transport`，Oracle 读取 `NETWORK_PROTOCOL`（TCP/TCPS）。Redis 客户端当前未启用 TLS，会明确记录为明文会话。
+- 采集连接会优先协商 TLS，并把会话实际使用的加密信息写入结果 JSON 的 `crypto` 字段：MySQL 读取 `Ssl_version`/`Ssl_cipher` 与服务端 TLS 配置，PostgreSQL 读取 `pg_stat_ssl`，Oracle 读取 `NETWORK_PROTOCOL`（TCP/TCPS）。SQL Server 的客户端库不暴露协商结果，程序会另做一次 TDS PRELOGIN + TLS 握手，补齐实际协商的 TLS 版本与加密套件；PostgreSQL 在 `pg_stat_ssl` 不可见时也会用 SSLRequest 握手补齐。Redis 客户端当前未启用 TLS，会明确记录为明文会话。
 
 ### 6.4 中间件采集
 
@@ -169,7 +169,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 ### 6.6 Windows 采集
 
 - 在 Windows 采集页启动本地接收服务，按页面提示在目标机上执行对应脚本/命令，结果会回传到本程序。
-- 也可以用“PowerShell 远程采集”直接连目标机执行命令；结果会记录 WinRM 传输方式与加密层（默认 HTTP(5985) 走 Negotiate/NTLM 消息级加密，HTTPS(5986) 走 TLS）。
+- 也可以用“PowerShell 远程采集”直接连目标机执行命令；结果会记录 WinRM 传输方式与加密层（默认 HTTP(5985) 走 Negotiate/NTLM 消息级加密，HTTPS(5986) 走 TLS）。采集时会并行探测目标 3389 端口，把 RDP 服务端将协商的 TLS 版本与套件写入 `crypto.rdpTlsProbe`；模板中的“RDP 等 TLS 握手实际套件”项会读取目标机 System 日志的 Schannel 事件，给出真实 RDP 会话协商结果。
 - 启动后会显示端口、绑定地址和给目标机用的执行命令，照抄执行即可。
 - 连接失败优先查：目标与测评机之间的防火墙、端口占用、账号权限。
 
