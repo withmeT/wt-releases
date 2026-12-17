@@ -1,5 +1,14 @@
 # 版本记录
 
+## v0.1.1 — 2026-12-17
+
+- 发行压缩包附带 `windows.ps1`，与 `wt.exe` 同目录，Windows 采集页启动接收服务时直接读取。
+- Windows 本机采集脚本：修复在 PowerShell 4.0（如 Server 2012 R2）下 `iex` 执行时因 BOM 导致的 `#`/`param` 报错；旧系统缺少 Defender / Device Guard 命名空间时静默回退，不再输出警告。
+- Windows 本机采集接收服务：上报请求体上限提升到 64MB，修复较大报告上传时报 `413 Payload Too Large`。
+- Windows 远程采集：单条命令超时后不再强停远程运行空间导致后续命令全部失败，改为重建会话后继续执行。
+- Windows 远程采集模板（v4.0）：SMB 相关命令在 SmbShare 模块不可用时回退到 `net share` / 注册表查询，SMB 会话查询超时调整为 30 秒。
+- 修复 Windows 上打开结果目录/文件时路径显示为 `\\?\C:\...` 且提示 “Not allowed to open path” 的问题，返回前端的路径统一去掉 verbatim 前缀。
+
 ## v0.1.0 — 2026-12-10
 
 首个公开发行的 Windows 版本。
