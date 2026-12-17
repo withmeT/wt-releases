@@ -71,6 +71,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
    ```text
    D:\Tools\wt\
    ├─ wt.exe                      主程序
+   ├─ windows.ps1                 Windows 本机采集脚本，勿删除
    ├─ credential_public_key.pem   程序使用的公钥文件，勿删除
    ├─ decrypt.bat                 凭据解密工具（可选，需要 Python 3）
    ├─ decrypt_credentials.py      凭据解密脚本（decrypt.bat 调用它）
@@ -89,7 +90,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 
 1. 完全退出程序（确认任务栏没有残留进程）。
 2. 备份 `data` 目录（模板库、任务记录都在里面）。
-3. 用新版本的 `wt.exe` 覆盖旧文件，`data` 目录保留不动，启动后数据自动沿用。
+3. 用新版本的 `wt.exe` 和 `windows.ps1` 覆盖旧文件，`data` 目录保留不动，启动后数据自动沿用。
 
 ---
 
@@ -168,7 +169,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 
 ### 6.6 Windows 采集
 
-- 在 Windows 采集页启动本地接收服务，按页面提示在目标机上执行对应脚本/命令，结果会回传到本程序。
+- 在 Windows 采集页启动本地接收服务，按页面提示在目标机上执行对应脚本/命令，结果会回传到本程序。脚本位于压缩包内的 `windows.ps1`（与 `wt.exe` 同目录），页面“脚本路径”默认即为 `windows.ps1`，请保持该文件在程序目录下不要删除。
 - 也可以用“PowerShell 远程采集”直接连目标机执行命令；结果会记录 WinRM 传输方式与加密层（默认 HTTP(5985) 走 Negotiate/NTLM 消息级加密，HTTPS(5986) 走 TLS）。采集时会并行探测目标 3389 端口，把 RDP 服务端将协商的 TLS 版本与套件写入 `crypto.rdpTlsProbe`；模板中的“RDP 等 TLS 握手实际套件”项会读取目标机 System 日志的 Schannel 事件，给出真实 RDP 会话协商结果。
 - 启动后会显示端口、绑定地址和给目标机用的执行命令，照抄执行即可。
 - 连接失败优先查：目标与测评机之间的防火墙、端口占用、账号权限。
