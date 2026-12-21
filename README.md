@@ -143,6 +143,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 - 采集中断或部分主机失败时，可以对失败主机单独补采，补采会沿用原批次的命令快照。
 - 采集结果会自动记录 SSH 实际协商的加密信息（协议版本、KEX、主机密钥算法、加密与 MAC 算法），写入该主机同一份记录。
 - 建议使用 sudo 或 root 账号；非 root 时 shadow、审计、防火墙等检查项会不完整。
+- 目标主机只能通过跳板机访问时，可勾选“通过 SSH 跳板机（隧道）连接”，填写跳板机地址与认证方式（密码 / 私钥文件 / SSH Agent）；数据库与中间件采集页同样支持。
 
 ### 6.3 数据库采集
 
@@ -215,13 +216,13 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 
 ```text
 <输出根目录>\<任务ID>\
-├─ ssh\           Linux/SSH 采集原始输出
-├─ mysql\ redis\ 数据库采集结果
-├─ middleware\   中间件采集结果
-├─ network\      网络设备配置与回显
-├─ windows\      Windows 采集结果
-├─ evidence\     截图证据，按设备名分目录
-├─ assets\       资产台账（assets.json）
+├─ Linux采集结果\        Linux/SSH 采集原始输出（离线采集原件在其下“离线采集”）
+├─ MySQL采集结果\ 等     数据库采集结果
+├─ 中间件采集结果\       中间件采集结果
+├─ 网络设备采集结果\     网络设备配置与回显
+├─ Windows采集结果\      Windows 采集结果
+├─ 截图结果\             截图证据，按设备名分目录
+├─ 资产数据\             资产台账（assets.json）
 └─ ...
 ```
 
